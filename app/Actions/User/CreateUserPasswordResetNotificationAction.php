@@ -6,12 +6,12 @@ namespace App\Actions\User;
 
 use Illuminate\Support\Facades\Password;
 
-final readonly class CreateUserPasswordResetNotification
+final readonly class CreateUserPasswordResetNotificationAction
 {
     /**
      * @param  array<string, mixed>  $credentials
      */
-    public function handle(array $credentials): string
+    public function execute(array $credentials): string
     {
         return Password::sendResetLink($credentials);
     }

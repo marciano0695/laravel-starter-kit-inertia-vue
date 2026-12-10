@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Actions\User;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-final readonly class DeleteUserAvatar
+final readonly class DeleteUserAvatarAction
 {
-    public function handle(User $user): void
+    public function execute(User $user): void
     {
         $path = $user->avatar_path;
 
@@ -17,9 +18,9 @@ final readonly class DeleteUserAvatar
             return;
         }
 
-        $user->update([
+        DB::transaction(fn (): bool => $user->update([
             'avatar_path' => null,
-        ]);
+        ]));
 
         Storage::disk('public')->delete($path);
     }

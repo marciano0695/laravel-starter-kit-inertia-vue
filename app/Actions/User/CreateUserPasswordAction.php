@@ -11,12 +11,12 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use SensitiveParameter;
 
-final readonly class CreateUserPassword
+final readonly class CreateUserPasswordAction
 {
     /**
      * @param  array<string, mixed>  $credentials
      */
-    public function handle(array $credentials, #[SensitiveParameter] string $password): mixed
+    public function execute(array $credentials, #[SensitiveParameter] string $password): mixed
     {
         return DB::transaction(fn (): mixed => Password::reset(
             $credentials,

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Actions\User\CreateUserPassword;
-use App\Actions\User\DescribePasswordRequirements;
-use App\Actions\User\UpdateUserPassword;
+use App\Actions\User\CreateUserPasswordAction;
+use App\Actions\User\DescribePasswordRequirementsAction;
+use App\Actions\User\UpdateUserPasswordAction;
 use App\Http\Requests\CreateUserPasswordRequest;
 use App\Http\Requests\UpdateUserPasswordRequest;
 use App\Models\User;
@@ -20,21 +20,21 @@ use Inertia\Response;
 
 final readonly class UserPasswordController
 {
-    public function create(Request $request, string $token, DescribePasswordRequirements $passwordRequirements): Response
+    public function create(Request $request, string $token, DescribePasswordRequirementsAction $passwordRequirements): Response
     {
         return Inertia::render('user-password/create', [
             'email' => $request->string('email')->value(),
             'token' => $token,
-            'passwordRequirements' => $passwordRequirements->handle(),
+            'passwordRequirements' => $passwordRequirements->execute(),
         ]);
     }
 
-    public function store(CreateUserPasswordRequest $request, CreateUserPassword $action): RedirectResponse
+    public function store(CreateUserPasswordRequest $request, CreateUserPasswordAction $action): RedirectResponse
     {
         /** @var array<string, mixed> $credentials */
         $credentials = $request->only('email', 'password', 'password_confirmation', 'token');
 
-        $status = $action->handle(
+        $status = $action->execute(
             $credentials,
             $request->string('password')->value()
         );
@@ -46,16 +46,16 @@ final readonly class UserPasswordController
         return to_route('login')->with('status', __('passwords.reset'));
     }
 
-    public function edit(DescribePasswordRequirements $passwordRequirements): Response
+    public function edit(DescribePasswordRequirementsAction $passwordRequirements): Response
     {
         return Inertia::render('user-password/edit', [
-            'passwordRequirements' => $passwordRequirements->handle(),
+            'passwordRequirements' => $passwordRequirements->execute(),
         ]);
     }
 
-    public function update(UpdateUserPasswordRequest $request, #[CurrentUser] User $user, UpdateUserPassword $action): RedirectResponse
+    public function update(UpdateUserPasswordRequest $request, #[CurrentUser] User $user, UpdateUserPasswordAction $action): RedirectResponse
     {
-        $action->handle($user, $request->string('password')->value());
+        $action->execute($user, $request->string('password')->value());
 
         Inertia::flash('toast', [
             'type' => 'success',

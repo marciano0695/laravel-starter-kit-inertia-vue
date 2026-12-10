@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Actions\User\CreateUserPasswordResetNotification;
+use App\Actions\User\CreateUserPasswordResetNotificationAction;
 use App\Http\Requests\CreateUserPasswordResetNotificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,9 +23,9 @@ final readonly class UserEmailResetNotificationController
 
     public function store(
         CreateUserPasswordResetNotificationRequest $request,
-        CreateUserPasswordResetNotification $action
+        CreateUserPasswordResetNotificationAction $action
     ): RedirectResponse {
-        $action->handle(['email' => $request->string('email')->value()]);
+        $action->execute(['email' => $request->string('email')->value()]);
 
         return back()->with('status', __('A reset link will be sent if the account exists.'));
     }
