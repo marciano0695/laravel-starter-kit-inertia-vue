@@ -6,9 +6,9 @@ namespace App\Actions\User;
 
 use App\Models\User;
 
-final readonly class CreateUserEmailVerificationNotification
+final readonly class CreateUserEmailVerificationNotificationAction
 {
-    public function handle(User $user): void
+    public function execute(User $user): void
     {
         $user->sendEmailVerificationNotification();
     }

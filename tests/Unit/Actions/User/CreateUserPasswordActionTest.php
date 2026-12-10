@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Actions\User\CreateUserPassword;
+use App\Actions\User\CreateUserPasswordAction;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Event;
@@ -18,9 +18,9 @@ it('may create a new user password', function (): void {
 
     $token = Password::createToken($user);
 
-    $action = resolve(CreateUserPassword::class);
+    $action = resolve(CreateUserPasswordAction::class);
 
-    $status = $action->handle([
+    $status = $action->execute([
         'email' => $user->email,
         'token' => $token,
         'password' => 'new-password',
@@ -38,9 +38,9 @@ it('returns invalid token status for incorrect token', function (): void {
         'email' => 'test@example.com',
     ]);
 
-    $action = resolve(CreateUserPassword::class);
+    $action = resolve(CreateUserPasswordAction::class);
 
-    $status = $action->handle([
+    $status = $action->execute([
         'email' => $user->email,
         'token' => 'invalid-token',
         'password' => 'new-password',
@@ -51,9 +51,9 @@ it('returns invalid token status for incorrect token', function (): void {
 });
 
 it('returns invalid user status for non-existent email', function (): void {
-    $action = resolve(CreateUserPassword::class);
+    $action = resolve(CreateUserPasswordAction::class);
 
-    $status = $action->handle([
+    $status = $action->execute([
         'email' => 'nonexistent@example.com',
         'token' => 'some-token',
         'password' => 'new-password',
@@ -71,9 +71,9 @@ it('updates remember token when resetting password', function (): void {
 
     $token = Password::createToken($user);
 
-    $action = resolve(CreateUserPassword::class);
+    $action = resolve(CreateUserPasswordAction::class);
 
-    $action->handle([
+    $action->execute([
         'email' => $user->email,
         'token' => $token,
         'password' => 'new-password',

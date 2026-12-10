@@ -9,12 +9,12 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
 use SensitiveParameter;
 
-final readonly class CreateUser
+final readonly class CreateUserAction
 {
     /**
      * @param  array<string, mixed>  $attributes
      */
-    public function handle(array $attributes, #[SensitiveParameter] string $password): User
+    public function execute(array $attributes, #[SensitiveParameter] string $password): User
     {
         return DB::transaction(function () use ($attributes, $password): User {
             $user = User::query()->create([

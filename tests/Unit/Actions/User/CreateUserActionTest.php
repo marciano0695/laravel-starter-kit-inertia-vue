@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Actions\User\CreateUser;
+use App\Actions\User\CreateUserAction;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Event;
@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Event;
 it('may create a user', function (): void {
     Event::fake([Registered::class]);
 
-    $action = resolve(CreateUser::class);
+    $action = resolve(CreateUserAction::class);
 
-    $user = $action->handle([
+    $user = $action->execute([
         'name' => 'Test User',
         'email' => 'example@email.com',
     ], 'password');

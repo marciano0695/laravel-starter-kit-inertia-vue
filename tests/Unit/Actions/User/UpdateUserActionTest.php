@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Actions\User\UpdateUser;
+use App\Actions\User\UpdateUserAction;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
@@ -13,9 +13,9 @@ it('may update a user', function (): void {
         'email' => 'old@email.com',
     ]);
 
-    $action = resolve(UpdateUser::class);
+    $action = resolve(UpdateUserAction::class);
 
-    $action->handle($user, [
+    $action->execute($user, [
         'name' => 'New Name',
     ]);
 
@@ -33,9 +33,9 @@ it('resets email verification and sends notification when email changes', functi
 
     expect($user->email_verified_at)->not->toBeNull();
 
-    $action = resolve(UpdateUser::class);
+    $action = resolve(UpdateUserAction::class);
 
-    $action->handle($user, [
+    $action->execute($user, [
         'email' => 'new@email.com',
     ]);
 
@@ -55,9 +55,9 @@ it('keeps email verification and does not send notification when email stays the
         'email_verified_at' => $verifiedAt,
     ]);
 
-    $action = resolve(UpdateUser::class);
+    $action = resolve(UpdateUserAction::class);
 
-    $action->handle($user, [
+    $action->execute($user, [
         'email' => 'same@email.com',
         'name' => 'Updated Name',
     ]);

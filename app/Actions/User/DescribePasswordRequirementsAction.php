@@ -6,14 +6,14 @@ namespace App\Actions\User;
 
 use Illuminate\Validation\Rules\Password;
 
-final readonly class DescribePasswordRequirements
+final readonly class DescribePasswordRequirementsAction
 {
     /**
      * Read from Password::defaults() so the hints always match what validation enforces.
      *
      * @return array{rules: string, hints: list<string>}
      */
-    public function handle(): array
+    public function execute(): array
     {
         $password = Password::defaults();
 

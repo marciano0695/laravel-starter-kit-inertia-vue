@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Actions\User\DeleteUserAvatar;
-use App\Actions\User\UpdateUserAvatar;
+use App\Actions\User\DeleteUserAvatarAction;
+use App\Actions\User\UpdateUserAvatarAction;
 use App\Http\Requests\UpdateUserAvatarRequest;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -15,12 +15,12 @@ use Inertia\Inertia;
 
 final readonly class UserAvatarController
 {
-    public function update(UpdateUserAvatarRequest $request, #[CurrentUser] User $user, UpdateUserAvatar $action): RedirectResponse
+    public function update(UpdateUserAvatarRequest $request, #[CurrentUser] User $user, UpdateUserAvatarAction $action): RedirectResponse
     {
         $avatar = $request->file('avatar');
         assert($avatar instanceof UploadedFile);
 
-        $action->handle($user, $avatar);
+        $action->execute($user, $avatar);
 
         Inertia::flash('toast', [
             'type' => 'success',
@@ -30,9 +30,9 @@ final readonly class UserAvatarController
         return to_route('user-profile.edit');
     }
 
-    public function destroy(#[CurrentUser] User $user, DeleteUserAvatar $action): RedirectResponse
+    public function destroy(#[CurrentUser] User $user, DeleteUserAvatarAction $action): RedirectResponse
     {
-        $action->handle($user);
+        $action->execute($user);
 
         Inertia::flash('toast', [
             'type' => 'success',

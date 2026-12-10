@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Actions\User\DeleteUserAvatar;
+use App\Actions\User\DeleteUserAvatarAction;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -15,9 +15,9 @@ it('deletes the avatar file and clears the path', function (): void {
     ]);
     $path = (string) $user->avatar_path;
 
-    $action = resolve(DeleteUserAvatar::class);
+    $action = resolve(DeleteUserAvatarAction::class);
 
-    $action->handle($user);
+    $action->execute($user);
 
     expect($user->refresh()->avatar_path)->toBeNull();
     Storage::disk('public')->assertMissing($path);
@@ -28,9 +28,9 @@ it('leaves a user without an avatar untouched', function (): void {
 
     $user = User::factory()->create();
 
-    $action = resolve(DeleteUserAvatar::class);
+    $action = resolve(DeleteUserAvatarAction::class);
 
-    $action->handle($user);
+    $action->execute($user);
 
     expect($user->refresh()->avatar_path)->toBeNull();
 });

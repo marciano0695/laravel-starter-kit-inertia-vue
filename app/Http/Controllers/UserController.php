@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Actions\User\CreateUser;
-use App\Actions\User\DeleteUser;
-use App\Actions\User\DescribePasswordRequirements;
+use App\Actions\User\CreateUserAction;
+use App\Actions\User\DeleteUserAction;
+use App\Actions\User\DescribePasswordRequirementsAction;
 use App\Http\Requests\CreateUserRequest;
 use App\Http\Requests\DeleteUserRequest;
 use App\Models\User;
@@ -18,19 +18,19 @@ use Inertia\Response;
 
 final readonly class UserController
 {
-    public function create(DescribePasswordRequirements $passwordRequirements): Response
+    public function create(DescribePasswordRequirementsAction $passwordRequirements): Response
     {
         return Inertia::render('user/create', [
-            'passwordRequirements' => $passwordRequirements->handle(),
+            'passwordRequirements' => $passwordRequirements->execute(),
         ]);
     }
 
-    public function store(CreateUserRequest $request, CreateUser $action): RedirectResponse
+    public function store(CreateUserRequest $request, CreateUserAction $action): RedirectResponse
     {
         /** @var array<string, mixed> $attributes */
         $attributes = $request->safe()->except('password');
 
-        $user = $action->handle(
+        $user = $action->execute(
             $attributes,
             $request->string('password')->value(),
         );
@@ -42,11 +42,11 @@ final readonly class UserController
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
-    public function destroy(DeleteUserRequest $request, #[CurrentUser] User $user, DeleteUser $action): RedirectResponse
+    public function destroy(DeleteUserRequest $request, #[CurrentUser] User $user, DeleteUserAction $action): RedirectResponse
     {
         Auth::logout();
 
-        $action->handle($user);
+        $action->execute($user);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
